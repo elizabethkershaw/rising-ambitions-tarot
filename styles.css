@@ -1,0 +1,388 @@
+/* Rising Ambitions styles. Colours come from the box cover (see the palette below);
+   type is Libre Caslon Text, the closest web font to the cards' lettering, with a plain sans for small UI.
+   Every screen shares one skeleton, set by the opening:
+   - logo fixed at the top
+   - the cards are the hero, top edge on the same line (36px below the logo)
+   - heading + controls anchored 35px above the bottom of the screen
+   And one motion language: gentle ease-out (no bounce), fade-ups of 14px over .6s,
+   80ms staggers, card moves of .7–1s. Fading out is quicker (.4s) than fading in. */
+:root {
+  --cw: clamp(52px, 7.4vw, 104px);   /* small card width (deck, fan, slots) */
+  --ch: calc(var(--cw) * 1.5);
+
+  /* ---- Palette, sampled from the box: each scale runs 50 (lightest) to 900 (darkest); the sampled colour is marked ---- */
+  --plum-50: #fff0f9; --plum-60: #ffecf7; --plum-75: #ffe7f5; /* 60 and 75 sit between 50 and 100 */ --plum-100: #feddf1; --plum-200: #f5c3e3; --plum-300: #e6a7d0; --plum-400: #d389ba;
+  --plum-500: #c06aa4; --plum-600: #a8488c; --plum-700: #8e2773; --plum-800: #651951; /* box lettering */ --plum-900: #4a043a;
+  --magenta-50: #faf2f9; --magenta-100: #fbddf8; --magenta-200: #fdbaf9; --magenta-300: #f69af2; /* cover + holo pink */ --magenta-400: #dd79d9;
+  --magenta-500: #c260bf; --magenta-600: #a444a2; --magenta-700: #872786; --magenta-800: #690969; --magenta-900: #460446;
+  --rose-10: #fefdfd; /* white with a breath of rose: 1/5 of the way to 50 */ --rose-50: #faf3f6; --rose-100: #fbdfec; --rose-200: #fdbfde; --rose-300: #fc99cd; --rose-400: #f683c1; /* balloons */
+  --rose-500: #d4599e; --rose-600: #b53c83; --rose-700: #961c69; --rose-800: #72094d; --rose-900: #4c0432;
+  --lavender-50: #f7f3fa; --lavender-100: #f0e1fa; --lavender-200: #e7c5fd; --lavender-300: #dba4fc; --lavender-400: #cf93f2; /* holo violet */
+  --lavender-500: #ad6bd1; --lavender-600: #9150b4; --lavender-700: #763497; --lavender-800: #5b177b; --lavender-900: #3e0556;
+  --peach-50: #faf4f0; --peach-100: #fae2d5; --peach-200: #feceb2; /* holo peach */ --peach-300: #fca672; --peach-400: #e58b51;
+  --peach-500: #ca7237; --peach-600: #ac5716; --peach-700: #87420b; --peach-800: #642f06; --peach-900: #421d03;
+  --gold-50: #faf5e7; --gold-100: #fadc89; /* stars */ --gold-200: #f6d066; --gold-300: #deba4d; --gold-400: #c4a02f;
+  --gold-500: #a98819; --gold-600: #8a6e12; --gold-700: #6b550b; --gold-800: #4e3e06; --gold-900: #332703;
+  --sky-50: #eef7fa; --sky-100: #bfebfc; /* holo blue */ --sky-200: #95e1fd; --sky-300: #42d0fc; --sky-400: #23b5df;
+  --sky-500: #1c9abe; --sky-600: #157d9b; --sky-700: #0e6179; --sky-800: #084759; --sky-900: #032e3b;
+  --neutral-50: #fff7fa; --neutral-100: #fdedf2; --neutral-200: #eedce2; --neutral-300: #d7c5cb; --neutral-400: #b7a5ab;
+  --neutral-500: #95848a; --neutral-600: #756369; --neutral-700: #59474e; --neutral-800: #3f2d33; --neutral-900: #26151b;
+
+  /* ---- Holographic shimmer, sampled from the cards' foil borders and turned up a little so it holds
+     its colour on a thin border. Purple at both ends, the rest condensed in between. ---- */
+  --holo-orchid: #da86f3; --holo-lavender: #cfb0f7; --holo-pink: #f7a3f5; --holo-rose: #f6a6d6;
+  --holo-peach: #f7c7b8; --holo-butter: #f9ef94; --holo-mint: #b6ebe5;
+  --holo: linear-gradient(120deg, var(--holo-orchid), var(--holo-lavender) 10%, var(--holo-pink) 21%, var(--holo-peach) 31%,
+          var(--holo-butter) 40%, var(--holo-pink) 50%, var(--holo-mint) 60%, var(--holo-rose) 70%, var(--holo-pink) 80%,
+          var(--holo-lavender) 90%, var(--holo-orchid));
+
+  /* ---- What the app uses ---- */
+  --ink: var(--plum-800);            /* headings, card names, button text */
+  --text: var(--neutral-800);        /* reading text */
+  --mute: var(--neutral-700);        /* hints, descriptions, links (dark enough to read on the plum page) */
+  --line: var(--plum-300);           /* card outlines, tile borders */
+  --paper: #ffffff;
+  --bg: var(--plum-50);              /* page */
+  --veil: rgba(255, 240, 249, .6);   /* --bg, see-through, for the blurred overlays */
+
+  /* ---- Type ---- */
+  --serif: "Libre Caslon Text", Georgia, "Times New Roman", serif;   /* names, headings, reading text; italic for accents */
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;          /* small UI: buttons, links, hints */
+  --move: .8s;                       /* card travel time (JS sets it per move) */
+  --ease: cubic-bezier(.2, .7, .2, 1);       /* moves: quick start, long soft landing */
+  --ease-soft: cubic-bezier(.25, .1, .25, 1); /* splay, shuffle, flip */
+  /* Hero card size: the opening deck, the table deck, the fan and the reading all use it */
+  --hh: clamp(200px, 40vh, 420px);
+  --hw: calc(var(--hh) * 2 / 3);
+  /* Table cards: hero size, but capped on narrow screens so 22 cards can still fan out */
+  --tw: min(var(--hw), 30vw);
+  --th: calc(var(--tw) * 1.5);
+  --hero-top: 26px;                  /* gap between the logo and the hero cards */
+  --bottom: 35px;                    /* gap between the bottom controls and the screen edge */
+}
+body.reduced { --move: .15s; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 var(--sans);
+}
+
+#stage {
+  position: relative;
+  max-width: 1100px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 20px 16px 56px;
+}
+/* z-index 1 keeps every card's own stacking order inside this layer,
+   so pop-ups like the leave confirmation always sit above the cards */
+.cards-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity .4s ease; }
+.cards-layer.fading { opacity: 0; }
+
+/* Headings: Caslon italic, the accent face */
+h1, h2 { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--ink); text-align: center; margin: 10px 0; }
+h1 { font-size: 25px; }
+h2 { font-size: 21px; }
+
+.hint { text-align: center; color: var(--neutral-500); font-size: 12px; margin: 6px 0; min-height: 21px; }
+
+.btn {
+  font: inherit; font-family: var(--sans); font-size: 15px; line-height: 22px;   /* line height keeps the button 40px tall */
+  font-weight: 400; text-transform: capitalize; letter-spacing: .01em;   /* title case: "Keep My Cards" */
+  padding: 9px 25px;
+  border: 0; border-radius: 999px;
+  color: var(--ink);
+  cursor: pointer;
+}
+/* Buttons: flat Plum 100, no border */
+.btn { background: var(--plum-100); }
+.link { font: inherit; font-size: 14px; background: none; border: 0; color: var(--mute); cursor: pointer; padding: 4px 0; }
+.link:hover { color: var(--ink); }
+.back-link, .fwd-link { font-family: var(--serif); font-style: italic; font-size: 14px; color: var(--rose-800); }
+.back-link:hover, .fwd-link:hover { color: var(--rose-900); }   /* ← Spreads and New reading → in the italic serif, like the headings */
+.btn:focus-visible, .link:focus-visible, .spread-tile:focus-visible { outline: 2px solid var(--plum-600); outline-offset: 2px; }
+
+/* Fade-up: anything marked .fx is hidden until JS adds .shown (staggered with transition-delay) */
+.fx { opacity: 0; transform: translateY(14px); transition: opacity .4s ease, transform .4s var(--ease); }
+.fx.shown { opacity: 1; transform: none; transition-duration: .6s; }
+body.reduced .fx { transition-duration: .15s; }
+
+/* Card back art. One image, shared by every back on screen, so the browser loads and decodes it once.
+   The art has its own rounded corners (8.7% of the card's width); the radius below matches them,
+   so focus outlines and clipping follow the same curve. */
+.face-back, .face.back {
+  background: url(cards/back.webp) center / 100% 100% no-repeat;
+  border-radius: 8.7% / 5.8%;
+}
+
+/* ---------- Shared skeleton ---------- */
+/* Logo sits 23px from the top on every screen */
+.logo {
+  position: absolute; top: 23px; left: 0; right: 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center;
+  pointer-events: none;
+  transition: opacity .8s ease, transform .8s var(--ease);
+}
+.logo-mark { width: 187px; height: auto; display: block; overflow: visible; }
+.logo-word { font-family: var(--serif); font-weight: 700; fill: var(--ink); letter-spacing: .02em; }
+.logo-sub { margin: 2px 0 0; font-size: 8.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--mute); }
+/* Logo appears at the same moment the two back cards ease out */
+#stage:not(.logo-on) .logo { opacity: 0; transform: translateY(-8px); }
+#stage.no-anim .logo { transition: none; }
+body.reduced .logo { transition-duration: .15s; }
+
+/* Back link lines up with the logo */
+.back-link { position: absolute; top: 48px; left: 16px; z-index: 3; }
+
+/* Each screen: room for the logo, then a column that fills the screen
+   so the bottom block can sit 35px above the edge */
+.screen {
+  display: flex; flex-direction: column; align-items: center;
+  margin-top: 18px;
+  padding-top: 60px;
+  min-height: calc(100vh - 106px);
+}
+
+/* ---------- 1. Opening + choose ---------- */
+.hero-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  margin-top: var(--hero-top);
+  transition: transform 1s var(--ease);
+}
+#choose.intro .hero-wrap { transform: translateY(var(--intro-y, 30vh)); }
+#choose.no-anim .hero-wrap { transition: none; }
+
+/* Big deck: three backs, the outer two splayed like the sketch */
+.deck-hero {
+  position: relative;
+  width: var(--hw); height: var(--hh);
+}
+/* The three cards start stacked exactly on top of each other, so only one shows.
+   After the cover comes off, the two behind ease out to either side. */
+.deck-hero .stack { position: absolute; inset: 0; transition: transform .7s var(--ease-soft); }
+#choose.splayed .deck-hero .stack:nth-child(1) { transform: translateX(-6%) rotate(-3.5deg); }
+#choose.splayed .deck-hero .stack:nth-child(2) { transform: translateX(6%) rotate(3.5deg); }
+#choose.no-anim .deck-hero .stack { transition: none; }
+body.reduced .deck-hero .stack { transition-duration: .15s; }
+
+/* Box cover: same shape as a card, 5% larger, hides the deck until Begin.
+   Then it comes off like a lid: first it grows 10% (lifted straight up, towards you),
+   then it carries on up and away, fading as it goes. */
+.box-cover {
+  position: absolute; left: -2.5%; top: -2.5%;
+  width: 105%; height: auto;            /* box art with its soft shadow below */
+  display: block; user-select: none;
+}
+#choose.uncovered .box-cover { animation: lid-off 1.4s forwards; pointer-events: none; }
+@keyframes lid-off {
+  0%   { transform: none; opacity: 1; animation-timing-function: var(--ease-soft); }
+  45%  { transform: scale(1.1); opacity: 1; animation-timing-function: var(--ease); }   /* lifted */
+  100% { transform: translateY(-60%) scale(1.1); opacity: 0; }                            /* and away */
+}
+body.reduced #choose.uncovered .box-cover { animation: lid-fade .2s forwards; }
+@keyframes lid-fade { to { opacity: 0; } }
+#choose.open .box-cover { animation: none; visibility: hidden; }   /* once the deck is open the lid stays gone, so it doesn't lift off again on a new reading */
+
+.begin-btn { margin-top: 40px; transition: opacity .3s; }
+#choose.uncovered .begin-btn { opacity: 0; pointer-events: none; }
+#choose.open .begin-btn { display: none; }
+
+/* Spread options sit at the bottom of the screen and fade in once the deck has moved up */
+.choose-bottom { margin-top: auto; width: 100%; padding: 12px 0 var(--bottom); }
+#choose.intro .choose-bottom { visibility: hidden; }
+
+.spread-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 12px; margin-top: -14px; }   /* tucked up close under the heading */
+.spread-tile {
+  font: inherit; color: inherit; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 0 13px 24px;
+  container-type: inline-size;   /* lets the card outlines size themselves to the tile */
+  background: none; border: 0; border-radius: 10px;
+  cursor: pointer;
+}
+.spread-tile.fx { transition-property: opacity, transform; }
+/* Hover: the spread grows a little, its text turns plum and its card outlines fill in */
+.spread-tile.fx.shown:is(:hover, :focus-visible) { transform: scale(1.06); transition-duration: .25s; }
+.spread-tile .t-name, .spread-tile .t-good, .spread-tile .box { transition: color .25s, background-color .25s, border-color .25s; }
+.spread-tile:is(:hover, :focus-visible) .t-name { color: var(--plum-600); }
+.spread-tile:is(:hover, :focus-visible) .t-good { color: var(--plum-800); }
+.spread-tile:is(:hover, :focus-visible) .box { background-color: var(--plum-200); border: 1px solid var(--plum-600); }
+.t-name { font-family: var(--serif); font-size: 16px; color: var(--ink); margin-bottom: 2px; }
+.t-good { font-family: var(--sans); font-size: 12px; color: var(--neutral-700); line-height: 1.45; }
+.t-good + .t-good { margin-top: 6px; }   /* the two descriptions read as separate lines */
+
+/* ---------- 2 + 3. Table ---------- */
+/* Hero area: the deck sits on the hero line at full hero size; the fan arcs out from it.
+   The arc is shallow, so it only needs a little room below the cards. */
+.table-top {
+  position: relative; width: 100%;
+  margin-top: var(--hero-top);
+  --arc: min(5vw + 6px, 70px);       /* how far the fan's outer cards dip */
+  height: calc(var(--th) + var(--arc));
+}
+.deck {
+  position: absolute; left: 50%; top: 0;
+  width: var(--tw); height: var(--th);
+  margin-left: calc(var(--tw) / -2);
+  transform-origin: 0 0;
+  transition: opacity .4s ease;
+}
+.deck.gone { opacity: 0; }
+.deck .stack { position: absolute; inset: 0; }
+
+/* Intention prompt: a soft blurred oval over the deck, gone once you shuffle */
+.intention {
+  position: absolute; left: 50%; top: calc(var(--th) / 2);
+  width: min(440px, 96%); height: 190px;   /* wide enough that the two lines sit inside the oval's solid middle */
+  transform: translate(-50%, -50%);
+  z-index: 5; pointer-events: none;
+}
+.intention .oval {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 40px; text-align: center;
+  font-family: var(--serif); font-style: italic; font-size: 18px; line-height: 1.45; color: var(--ink);
+  border-radius: 50%;
+  background: rgba(255, 240, 249, .7);   /* the page colour, a touch more solid than --veil */
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  /* feathered edge so the oval melts into the cards behind */
+  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+          mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+}
+.intention p { margin: 0; max-width: 300px; text-wrap: balance; }   /* two even lines */
+
+.controls { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 8px; }
+/* The fan only dips at its ends, so Shuffle tucks up under the middle cards */
+#table .controls { margin-top: calc(24px - min(5vw + 6px, 70px)); position: relative; }
+#table .controls .hint { margin: 4px 0 0; position: relative; top: 4px; }   /* nudged 4px down, closer to the spread name, without moving anything else */
+
+/* Bottom block mirrors "Choose your spread": heading, then the spread's slots */
+.table-bottom { margin-top: auto; width: 100%; padding: 4px 0 var(--bottom); display: flex; flex-direction: column; align-items: center; }
+.table-bottom h1 { margin: 0 0 12px; }
+
+/* ---------- Spread layouts (mini / small slots / large reveal) ---------- */
+.layout { display: flex; flex-direction: column; align-items: center; }
+.layout .row { display: flex; justify-content: center; align-items: flex-start; }
+.layout .group { display: flex; align-items: flex-start; }
+.layout .seat { display: flex; flex-direction: column; align-items: center; }
+.layout .box { border: 1.5px dashed var(--line); border-radius: 6px; }
+
+/* Card outlines on the spread tiles: one size for every spread (31×46 where there's room, smaller in
+   narrow tiles), set by what Two paths needs to fit its two rows. */
+.layout.mini { --area: min(36px, calc((100cqw - 16px) / 4)); --mb: calc(var(--area) - 5px); height: calc(var(--area) * 3 - 9px); justify-content: center; gap: 6px; margin-bottom: 10px; }
+.layout.mini .row { gap: 10px; }
+.layout.mini .row:only-child { transform: translateY(5px); }   /* one-row spreads sit 5px lower; Two paths stays put */
+.layout.mini .group { gap: 3px; }
+.layout.mini .box { width: var(--mb); height: calc(var(--mb) * 1.5); border-width: 1px; border-radius: 3px; }
+
+.layout.small { gap: 12px; --sl: clamp(44px, calc(var(--cw) * .6), 80px); }   /* slots are just markers now the cards stay big */
+.layout.small .row { gap: 40px; }
+.layout.small .group { gap: 14px; }
+.layout.small .box { width: var(--sl); height: calc(var(--sl) * 1.5); border-color: var(--plum-500); }   /* sits on the plum page, so it needs the darker outline */
+
+/* Reveal: cards as large as the opening deck where they fit */
+.layout.large { gap: 28px; margin-top: var(--hero-top); --pad: 16px; --g: 24px; --rg: 48px; }
+.layout.large .row { gap: var(--rg); }
+.layout.large .group { gap: var(--g); }
+.layout.large .seat { width: calc(var(--sw, 180px) + var(--pad)); }
+.layout.large .box { width: var(--sw, 180px); height: calc(var(--sw, 180px) * 1.5); border-color: transparent; }
+/* Five Cards' row of four uses tighter gaps so its cards can be bigger */
+.layout.large:has(.row + .row) { --pad: 8px; --g: 14px; --rg: 28px; }
+@media (max-width: 599px) {
+  .layout.large, .layout.large:has(.row + .row) { --pad: 4px; --g: 10px; --rg: 22px; gap: 22px; }
+}
+
+.meaning { width: 100%; text-align: center; margin-top: 12px; }
+.m-name { margin: 0 0 8px; font-family: var(--serif); font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }   /* like the card captions */
+.m-name i { text-transform: none; letter-spacing: 0; margin: 0 .2em; }   /* "EIGHT of WANDS", as printed on the cards */
+.m-keys { max-width: 216px; margin: 2px auto 6px; font-family: var(--sans); font-size: 11px; line-height: 1.45; color: var(--plum-600); }   /* the card's keywords, between its name and its meaning */
+.m-text { margin: 0 auto; max-width: 216px; font-family: var(--sans); font-size: 12px; line-height: 1.45; color: var(--neutral-700); }   /* same as the spread tiles' descriptions */
+/* Five Cards: the single card on top gets a wider text block, the middle 50% of the screen (never narrower than the usual 216px) */
+.layout.large .row:first-child:not(:only-child) .seat:only-child .meaning { width: max(50vw, 216px); }
+.layout.large .row:first-child:not(:only-child) .seat:only-child :is(.m-keys, .m-text) { max-width: none; }
+#reveal-hint { font-size: 12px; }   /* matches the meanings below the cards */
+.tag { font-family: var(--sans); font-size: 10px; letter-spacing: .04em; color: var(--plum-700); background: var(--rose-50); border: 1px solid var(--plum-300); border-radius: 999px; padding: 1px 7px; margin-left: 4px; vertical-align: 2px; }
+
+/* Under the cards: the hint, which fades out once every card is turned */
+.reveal-controls { display: flex; flex-direction: column; align-items: center; gap: 24px; margin-top: 40px; padding-bottom: var(--bottom); width: 100%; }
+.reveal-controls .swap { display: grid; justify-items: center; align-items: center; min-height: 41px; }
+.reveal-controls .swap > * { grid-area: 1 / 1; margin: 0; }
+
+
+/* "New reading →" mirrors "← Spreads" in the top right; on phones there's no room beside the logo,
+   so it stays in the flow under the cards */
+@media (min-width: 600px) {
+  #again { position: absolute; top: 48px; right: 16px; z-index: 3; }
+}
+
+/* ---------- Cards ---------- */
+.card {
+  position: absolute; left: 0; top: 0;
+  pointer-events: auto;
+  perspective: 1000px;
+  outline: none;
+  transition: transform var(--move) var(--ease), width var(--move) var(--ease), height var(--move) var(--ease);
+}
+.card.instant { transition: none; }
+.card .inner {
+  position: relative; width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .8s var(--ease-soft);
+}
+body.reduced .card .inner { transition-duration: .15s; }
+
+/* Fan: hover lifts the card a few pixels along its own tilt */
+.card.fan { cursor: pointer; }
+.card.fan .inner { transition: transform .25s ease-out; }
+@media (hover: hover) { .card.fan:hover .inner { transform: translateY(-10px); } }
+.card.fan.lifted .inner, .card.fan:focus-visible .inner { transform: translateY(-10px); }
+.card.fan:focus-visible .face.back { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Flip */
+.card.flipped .inner { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 8.7% / 5.8%; overflow: hidden; }
+.face.front {
+  transform: rotateY(180deg);
+  background: var(--paper); border: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3em;
+  padding: 8px; text-align: center;
+  font-size: calc(var(--w, 80px) * .1);
+}
+.card.reversed .face.front { transform: rotateY(180deg) rotate(180deg); }
+/* Front with art: just the picture (it carries its own border and rounded corners) */
+.face.front.art { background: none; border: 0; padding: 0; }
+.face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.num { color: var(--mute); }
+.name { font-weight: 500; line-height: 1.2; }
+
+.card.big { cursor: pointer; }
+.card.big.flipped { cursor: default; }
+.card.big:focus-visible .face { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* ---------- Leave confirmation ---------- */
+.confirm {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: var(--veil);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  opacity: 0; transition: opacity .4s ease;
+}
+.confirm.shown { opacity: 1; transition-duration: .6s; }
+.confirm-box {
+  width: min(340px, 100%);
+  padding: 28px 24px 20px; text-align: center;
+  background: var(--rose-10); border: 0; border-radius: 12px;
+  transform: translateY(14px); transition: transform .4s var(--ease);
+}
+.confirm.shown .confirm-box { transform: none; transition-duration: .6s; }
+.confirm h2 { margin: 0 0 6px; }
+.confirm p { margin: 0 0 20px; color: var(--mute); font-size: 15px; }
+.confirm h2 { font-size: 23px; }
+.confirm-actions { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+body.reduced .confirm, body.reduced .confirm-box { transition-duration: .15s; }

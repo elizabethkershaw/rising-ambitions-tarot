@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tarot pull</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+  <!-- The card back and box are needed straight away; card fronts load only when picked -->
+  <link rel="preload" as="image" href="cards/back.webp">
+  <link rel="preload" as="image" href="cards/box.webp">
+  <link rel="stylesheet" href="styles.css?v=85">
+</head>
+<body>
+  <main id="stage">
+    <!-- Logo: a rough vector stand-in for the Rising Ambitions artwork. Shared by every screen;
+         fades in once the box cover is off, then stays put. -->
+    <header class="logo" aria-label="Rising Ambitions by Journee Girls Club">
+      <svg class="logo-mark" viewBox="0 6 300 96" aria-hidden="true">
+        <defs>
+          <path id="arc-rising" d="M 78 52 Q 150 26 222 52" />
+          <path id="arc-ambitions" d="M 22 98 Q 150 50 278 98" />
+        </defs>
+        <text class="logo-word" font-size="31"><textPath href="#arc-rising" startOffset="50%" text-anchor="middle">RISING</textPath></text>
+        <text class="logo-word" font-size="34"><textPath href="#arc-ambitions" startOffset="50%" text-anchor="middle">AMBITIONS</textPath></text>
+      </svg>
+      <p class="logo-sub">By Journee Girls Club</p>
+    </header>
+
+    <button id="back" class="link back-link fx" hidden>← Spreads</button>
+
+    <!-- 1. Opening + choose your spread -->
+    <section id="choose" class="screen intro">
+      <!-- The boxed deck sits in the middle of the screen. Begin lifts the box cover off,
+           then the deck moves to the top and the spread options fade in below. -->
+      <div id="hero-wrap" class="hero-wrap">
+        <div id="deck-hero" class="deck-hero" aria-hidden="true">
+          <span class="stack face-back"></span>
+          <span class="stack face-back"></span>
+          <span class="stack face-back"></span>
+          <img class="box-cover" src="cards/box.webp" alt="" draggable="false">
+        </div>
+        <button id="begin" class="btn begin-btn">Begin</button>
+      </div>
+      <div class="choose-bottom">
+        <h1 class="fx">Choose your spread</h1>
+        <div id="spread-list" class="spread-list"></div>
+      </div>
+    </section>
+
+    <!-- 2 + 3. Shuffle, fan and pick: the deck and fan sit where the big deck was,
+         the spread's slots sit at the bottom where the options were -->
+    <section id="table" class="screen" hidden>
+      <div id="table-top" class="table-top">
+        <div id="deck" class="deck" aria-hidden="true"></div>
+        <div class="intention"><div id="intention" class="oval fx"><p>Set your intention or ask your question, then hit shuffle</p></div></div>
+      </div>
+      <div class="controls fx">
+        <button id="shuffle" class="btn">Shuffle</button>
+        <p id="hint" class="hint" aria-live="polite"></p>
+      </div>
+      <div class="table-bottom">
+        <h1 id="table-title" class="fx"></h1>
+        <div id="slots" class="layout small fx"></div>
+      </div>
+    </section>
+
+    <!-- 4. Reveal and read: the chosen cards rise to the top and grow -->
+    <section id="reveal" class="screen" hidden>
+      <h2 id="reveal-title" class="sr-only"></h2>
+      <div id="seats" class="layout large"></div>
+      <div class="reveal-controls">
+        <!-- The hint fades out once every card is turned -->
+        <div class="swap">
+          <p id="reveal-hint" class="hint fx">Click each card to turn it over</p>
+        </div>
+        <!-- Top right on wider screens (mirrors "← Spreads"); under the cards on phones -->
+        <button id="again" class="link fwd-link fx" hidden>New reading →</button>
+      </div>
+    </section>
+
+    <!-- Asked before leaving once cards have been chosen -->
+    <div id="confirm" class="confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+      <div class="confirm-box">
+        <h2 id="confirm-title">Leave this reading?</h2>
+        <p>You'll lose the cards you've chosen.</p>
+        <div class="confirm-actions">
+          <button id="confirm-stay" class="btn">Keep my cards</button>
+          <button id="confirm-leave" class="link">Leave</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Every moving card lives here, positioned over the screens above -->
+    <div id="cards" class="cards-layer"></div>
+  </main>
+
+  <script src="meanings.js?v=85"></script>
+  <script src="cards.js?v=85"></script>
+  <script src="spreads.js?v=85"></script>
+  <script src="app.js?v=85"></script>
+</body>
+</html>
