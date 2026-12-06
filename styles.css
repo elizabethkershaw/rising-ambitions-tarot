@@ -296,6 +296,10 @@ body.reduced #choose.uncovered .box-cover { animation: lid-fade .2s forwards; }
 .layout.large:has(.row + .row) { --pad: 8px; --g: 14px; --rg: 28px; }
 @media (max-width: 599px) {
   .layout.large, .layout.large:has(.row + .row) { --pad: 4px; --g: 10px; --rg: 22px; gap: 22px; }
+  /* Phones: one card per line, each with its meaning underneath, like the top card of Five Cards */
+  .layout.large { flex-direction: column; align-items: center; gap: 36px; }
+  .layout.large .row, .layout.large .group { display: contents; }   /* seats line up in reading order 1, 2, 3... */
+  .layout.large .seat { order: var(--o); }
 }
 
 .meaning { width: 100%; text-align: center; margin-top: 12px; }
@@ -306,6 +310,11 @@ body.reduced #choose.uncovered .box-cover { animation: lid-fade .2s forwards; }
 /* Five Cards: the single card on top gets a wider text block, the middle 50% of the screen (never narrower than the usual 216px) */
 .layout.large .row:first-child:not(:only-child) .seat:only-child .meaning { width: max(50vw, 216px); }
 .layout.large .row:first-child:not(:only-child) .seat:only-child :is(.m-keys, .m-text) { max-width: none; }
+@media (max-width: 599px) {
+  .layout.large .seat .meaning,
+  .layout.large .row:first-child:not(:only-child) .seat:only-child .meaning { width: min(88vw, 360px); }
+  .layout.large .seat :is(.m-keys, .m-text) { max-width: none; }
+}
 #reveal-hint { font-size: 12px; }   /* matches the meanings below the cards */
 .tag { font-family: var(--sans); font-size: 10px; letter-spacing: .04em; color: var(--plum-700); background: var(--rose-50); border: 1px solid var(--plum-300); border-radius: 999px; padding: 1px 7px; margin-left: 4px; vertical-align: 2px; }
 

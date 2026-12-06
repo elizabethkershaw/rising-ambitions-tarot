@@ -205,6 +205,7 @@
           const seat = document.createElement('div');
           seat.className = 'seat';
           seat.dataset.i = i;
+          seat.style.setProperty('--o', i);   // phones list the cards in reading order (see styles.css)
           const fx = kind === 'large' ? ' fx' : '';
           seat.innerHTML = '<div class="box"></div>'
             + (kind === 'large' ? '<div class="meaning fx" hidden></div>' : '');
@@ -222,7 +223,9 @@
     const g = parseFloat(cs.getPropertyValue('--g')) || 24;
     const rg = parseFloat(cs.getPropertyValue('--rg')) || 48;
     const avail = stage.clientWidth - 32;
-    const fit = spread.rows.map((row) => {
+    // On phones every card sits on its own line (see styles.css), so each only has to fit the width alone
+    const stacked = matchMedia('(max-width: 599px)').matches;
+    const fit = stacked ? [avail - pad] : spread.rows.map((row) => {
       const cols = row.flat().length, groups = row.length;
       return (avail - (cols - groups) * g - (groups - 1) * rg) / cols - pad;
     });
