@@ -368,7 +368,10 @@
     el.style.zIndex = 500 + i;
     loadFront(entry, el);   // 2–3s of animation before it can be turned: plenty of time to arrive
     place(el, rectOf(seatBox(slotsEl, i)), 0, PACE.pick);
-    seatEl(slotsEl, i).classList.add('filled');
+    // The outline stays while the card slots into it, then fades once the card has landed
+    const seat = seatEl(slotsEl, i);
+    seat.classList.add('filled');
+    setTimeout(() => seat.classList.add('landed'), T(PACE.pick));
 
     if (picked.length === spread.positions.length) {
       busy = true;
