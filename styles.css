@@ -285,6 +285,7 @@ body.reduced #choose.uncovered .box-cover { animation: lid-fade .2s forwards; }
 .layout.small .row { gap: 40px; }
 .layout.small .group { gap: 14px; }
 .layout.small .box { width: var(--sl); height: calc(var(--sl) * 1.5); border-color: var(--plum-500); }   /* sits on the plum page, so it needs the darker outline */
+.layout.small .seat.filled .box { visibility: hidden; }   /* the outline goes the moment its card is picked, so it never peeks out under it */
 
 /* Reveal: cards as large as the opening deck where they fit */
 .layout.large { gap: 28px; margin-top: var(--hero-top); --pad: 16px; --g: 24px; --rg: 48px; }
